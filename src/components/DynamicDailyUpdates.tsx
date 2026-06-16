@@ -47,6 +47,49 @@ const DEFAULT_THEME: Required<ThemeConfig> = {
   border: '#e5e5e5',
 };
 
+export const PRESET_THEMES: Record<'midnight' | 'cyberpunk' | 'nord' | 'tokyo' | 'mono', ThemeConfig> = {
+  midnight: {
+    primary: '#6366f1',
+    background: '#090d16',
+    cardBackground: '#111726',
+    text: '#f8fafc',
+    textMuted: '#94a3b8',
+    border: '#1e293b'
+  },
+  cyberpunk: {
+    primary: '#f43f5e',
+    background: '#0c0a0f',
+    cardBackground: '#16121e',
+    text: '#00f5ff',
+    textMuted: '#e0aaff',
+    border: 'rgba(244, 63, 94, 0.3)'
+  },
+  nord: {
+    primary: '#2e3440',
+    background: '#eceff4',
+    cardBackground: '#e5e9f0',
+    text: '#2e3440',
+    textMuted: '#4c566a',
+    border: '#d8dee9'
+  },
+  tokyo: {
+    primary: '#ff007f',
+    background: '#1a1b26',
+    cardBackground: '#16161e',
+    text: '#a9b1d6',
+    textMuted: '#787c99',
+    border: '#383e5a'
+  },
+  mono: {
+    primary: '#000000',
+    background: '#ffffff',
+    cardBackground: '#f5f5f5',
+    text: '#000000',
+    textMuted: '#666666',
+    border: '#e5e5e5'
+  }
+};
+
 const SolarCalendarIcon: React.FC<React.SVGProps<SVGSVGElement>> = (props) => (
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" {...props}>
     <path fill="currentColor" d="M7.75 2.5a.75.75 0 0 0-1.5 0v1.58c-1.44.115-2.384.397-3.078 1.092c-.695.694-.977 1.639-1.093 3.078h19.842c-.116-1.44-.398-2.384-1.093-3.078c-.694-.695-1.639-.977-3.078-1.093V2.5a.75.75 0 0 0-1.5 0v1.513C15.585 4 14.839 4 14 4h-4c-.839 0-1.585 0-2.25.013z"/>

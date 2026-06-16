@@ -1,130 +1,282 @@
 # react-in-app-updates
 
-An elite, highly customizable in-app updates and changelog widget for React. Driven by your own backend API, custom headers, or static JSON data logs directly.
+**The easiest way to show your users what's new — right inside your app.**
 
-Features include multiple display layouts (Slide Drawers, Center Dialog Modal, Anchor Popovers) and dynamic custom themes.
+Drop a bell icon into your navbar. Your users click it. They see a beautiful, scrollable feed of your latest product updates, bug fixes, and announcements — pulled live from your own backend.
+
+> [!NOTE]
+> Designed specifically for **React Web Applications** (Vite, Next.js, Create React App, etc.).
+
+No third-party SaaS. No monthly fee. Just your data, your design, your component.
 
 ---
 
-## Installation
+## Install
 
 ```bash
 npm install react-in-app-updates
 ```
 
-Ensure peer dependencies `react` and `lucide-react` are installed.
+Make sure you also have these in your project (you probably already do):
+
+```bash
+npm install react react-dom lucide-react
+```
 
 ---
 
 ## Quick Start
 
+Add the component anywhere in your app — a navbar, a header, a sidebar button. It handles everything else.
+
 ```tsx
 import { DynamicDailyUpdates } from 'react-in-app-updates';
 
-const CUSTOM_THEME = {
-  primary: '#f43f5e',       // Rose highlight
-  background: '#090d16',    // Dark panel background
-  cardBackground: '#111726',// Update card background
-  text: '#f8fafc',          // Header text
-  textMuted: '#94a3b8',     // Body description text
-  border: '#1e293b',        // Subtle panel borders
-};
-
 function Navbar() {
   return (
-    <nav className="flex items-center justify-between p-4 bg-slate-900 border-b border-slate-800">
-      <div className="text-lg font-bold text-white">Console</div>
-      
-      <DynamicDailyUpdates 
-        apiUrl="/api/changelog"
-        layout="popover" // Options: drawer-right, drawer-left, modal, popover
-        theme={CUSTOM_THEME}
-        title="Changelog"
-      />
+    <nav>
+      <span>My App</span>
+
+      {/* That's it. A bell icon appears. Click it to see your updates. */}
+      <DynamicDailyUpdates apiUrl="/api/changelog" />
     </nav>
   );
 }
 ```
 
+Your `/api/changelog` endpoint just needs to return a simple JSON array. [See the format below.](#what-your-api-should-return)
+
 ---
 
-## API Options Reference
+## Choose a Layout
 
-| Property | Type | Default | Description |
-|---|---|---|---|
-| `apiUrl` | `string` | `undefined` | The API endpoint to fetch updates from. |
-| `apiHeaders` | `Record<string, string>` | `{}` | Optional headers to pass to fetch. |
-| `updates` | `UpdateItem[]` | `undefined` | Static array of updates. Setting this overrides `apiUrl` fetches. |
-| `title` | `string` | `"Updates & Changelog"` | The panel title header. |
-| `storageKey` | `string` | `"app_last_viewed_update"` | The `localStorage` key used to check the latest read update. |
-| `layout` | `'drawer-right' \| 'drawer-left' \| 'modal' \| 'popover'` | `'drawer-right'` | The visual display configuration format. |
-| `theme` | `ThemeConfig` | `DEFAULT_THEME` | Style overrides for colors and custom variables. |
-| `renderTrigger` | `(onClick, hasUnread) => ReactNode` | `undefined` | Render function to customize the trigger element. |
-| `renderCategory` | `(category, update) => ReactNode` | `undefined` | Render function to customize the category icon/badge area. |
-| `isOpen` | `boolean` | `undefined` | Programmatic control of the open/close state. |
-| `onOpenChange` | `(open: boolean) => void` | `undefined` | Callback fired when open state changes. |
-
-### Custom Category Icons Example
-
-You can completely replace the category dots with your own React components or icons (e.g. from `lucide-react` or custom SVGs):
+Four ways to display your updates panel. Pick what fits your UI best.
 
 ```tsx
-import { Sparkles, HelpCircle } from 'lucide-react';
+<DynamicDailyUpdates
+  apiUrl="/api/changelog"
+  layout="popover"        // "drawer-right" | "drawer-left" | "modal" | "popover"
+  title="What's New"
+/>
+```
 
-<DynamicDailyUpdates 
-  updates={updates}
-  renderCategory={(category, update) => {
-    if (category === 'feature') {
-      return (
-        <span className="flex items-center gap-1 text-[10px] font-bold text-amber-500">
-          <Sparkles className="w-3 h-3" /> New Release
-        </span>
-      );
-    }
-    return <span className="text-slate-500">{category}</span>;
+| Layout | What it looks like |
+|---|---|
+| `drawer-right` *(default)* | Slides in from the right side of the screen |
+| `drawer-left` | Slides in from the left side of the screen |
+| `modal` | Pops up as a centered dialog |
+| `popover` | Floats right below your trigger button (great for navbars) |
+
+---
+
+## Theming
+
+### Use a Prebuilt Theme
+
+We ship five premium themes out of the box. Just import and use:
+
+```tsx
+import { DynamicDailyUpdates, PRESET_THEMES } from 'react-in-app-updates';
+
+<DynamicDailyUpdates
+  apiUrl="/api/changelog"
+  theme={PRESET_THEMES.midnight}
+/>
+```
+
+| Theme Key | Style |
+|---|---|
+| `PRESET_THEMES.mono` | *(Default)* Clean, minimal monochrome — works on any site |
+| `PRESET_THEMES.midnight` | Deep dark navy — perfect for dark-mode apps |
+| `PRESET_THEMES.nord` | Soft Nordic pastel — calm and readable |
+| `PRESET_THEMES.tokyo` | Vibrant neon Tokyo Night — bold and modern |
+| `PRESET_THEMES.cyberpunk` | High-contrast neon — for apps that like to stand out |
+
+### Build Your Own Theme
+
+If you want to match your own brand colours, pass a `theme` object with any of these values:
+
+```tsx
+const MY_THEME = {
+  primary: '#7c3aed',        // Your brand accent colour (buttons, badges, indicators)
+  background: '#0f0f11',     // The panel background
+  cardBackground: '#1a1a1e', // Each update card's background
+  text: '#f4f4f5',           // Headings and titles
+  textMuted: '#a1a1aa',      // Dates and body text
+  border: '#27272a',         // Lines and borders between cards
+};
+
+<DynamicDailyUpdates apiUrl="/api/changelog" theme={MY_THEME} />
+```
+
+You only need to override the values you want to change — everything else falls back to the default.
+
+---
+
+## All Options
+
+Everything you can pass to the component:
+
+| Option | What it does | Default |
+|---|---|---|
+| `apiUrl` | The URL of your backend endpoint that returns the updates list | — |
+| `apiHeaders` | Any extra headers to send with the request (e.g. auth tokens) | `{}` |
+| `updates` | Skip the API entirely — pass a static array of updates directly | — |
+| `title` | The heading text shown at the top of the panel | `"Updates & Changelog"` |
+| `storageKey` | The name used to track which update the user last read (stored in browser) | `"app_last_viewed_update"` |
+| `layout` | How and where the panel appears (`drawer-right`, `drawer-left`, `modal`, `popover`) | `"drawer-right"` |
+| `theme` | Your colour config or a `PRESET_THEMES.*` value | Monochrome default |
+| `renderTrigger` | Replace the default bell button with your own custom button | — |
+| `renderCategory` | Replace the default category badge with your own icon or label | — |
+| `isOpen` | Control the open/closed state from outside the component | — |
+| `onOpenChange` | A function called whenever the panel opens or closes | — |
+
+---
+
+## Custom Trigger Button
+
+Don't want the default bell icon? Render your own button instead:
+
+```tsx
+<DynamicDailyUpdates
+  apiUrl="/api/changelog"
+  renderTrigger={(openPanel, hasUnread) => (
+    <button onClick={openPanel} className="my-custom-btn">
+      What's New
+      {hasUnread && <span className="red-dot" />}
+    </button>
+  )}
+/>
+```
+
+- `openPanel` — call this to open the updates panel
+- `hasUnread` — `true` if there are updates the user hasn't seen yet (great for showing a dot or badge)
+
+---
+
+## Custom Category Icons
+
+By default, the component shows a small coloured dot badge per category (`feature`, `fix`, `announcement`, etc.).
+
+You can swap this out for your own icon, SVG, or any React component using `renderCategory`:
+
+```tsx
+import { Sparkles, Wrench, Megaphone } from 'lucide-react';
+
+<DynamicDailyUpdates
+  apiUrl="/api/changelog"
+  renderCategory={(category) => {
+    if (category === 'feature') return <span className="badge green"><Sparkles size={10} /> New Feature</span>;
+    if (category === 'fix')     return <span className="badge amber"><Wrench size={10} /> Bug Fix</span>;
+    return <span className="badge gray"><Megaphone size={10} /> {category}</span>;
   }}
 />
 ```
 
-### Theme Configuration (`ThemeConfig`)
+You can also bring your own **custom SVG** directly:
 
-```typescript
-interface ThemeConfig {
-  primary?: string;       // Accent links, indicators & highlight colors
-  background?: string;    // Main container/panel background
-  cardBackground?: string;// Announcement card items background
-  text?: string;          // Headings and title texts
-  textMuted?: string;     // Date stamps & descriptive bodies
-  border?: string;        // Divider lines & borders
-}
+```tsx
+renderCategory={(category, update) => (
+  <span dangerouslySetInnerHTML={{ __html: update.iconSvg }} />
+)}
 ```
 
-## API Payload & Schema (`UpdateItem`)
+Or map an `iconKey` sent from your backend to a component library of your choice.
 
-Your backend API or JSON feed should return an array of update items. You can dynamically attach media (images/videos), configure category styling, and define custom buttons.
+---
 
-```typescript
-export interface UpdateItem {
-  id: string;             // Unique identifier (DB ID or timestamp string)
-  title: string;          // Heading text of the announcement
-  description: string;    // Main description text of the update
-  date: string;           // Date stamp string (e.g. YYYY-MM-DD)
-  category: string;       // Category name (e.g. 'feature', 'fix', 'announcement', etc.)
-  
-  // Custom Dynamic Styles & Media Attachments
-  categoryColor?: string; // Hex code or RGB value for custom badge dot (e.g. "#ec4899")
-  imageUrl?: string;      // Image link to render a banner element below the text
-  videoUrl?: string;      // Direct MP4 link to render a video player below the text
-  link?: string;          // Action redirect URL (renders a "Learn more" arrow link)
-  iconKey?: string;       // Custom icon identifier mapped inside frontend (optional)
-}
+## What Your API Should Return
+
+Your backend just needs to return a JSON array. Here's what each item can include:
+
+```json
+[
+  {
+    "id": "update-042",
+    "title": "Dark mode is here 🌙",
+    "description": "You can now switch to dark mode from your profile settings.",
+    "date": "2024-06-15",
+    "category": "feature",
+
+    "categoryColor": "#7c3aed",
+    "imageUrl": "https://your-cdn.com/dark-mode-preview.png",
+    "link": "https://docs.yourapp.com/changelog/dark-mode"
+  }
+]
 ```
 
-### Dynamic Features Controlled by API Payload:
+### What each field does
 
-- **🎨 Custom Category Colors**: By passing `"categoryColor": "#f43f5e"` (rose) or `"categoryColor": "#3b82f6"` (blue) in the item object, the badge dot adjusts immediately.
-- **🖼️ Embedded Images**: Passing `"imageUrl": "https://images.example.com/asset.png"` renders a responsive card banner below the description.
-- **🎥 Embedded Videos**: Passing `"videoUrl": "https://videos.example.com/demo.mp4"` renders a responsive HTML5 video player with system controls.
-- **🔗 Action Redirects**: Passing `"link": "https://docs.example.com/releases"` renders a "Learn more →" redirect button to direct users to external pages.
-- **🧩 Custom Category Icons**: Developers can return an `iconKey` or a raw SVG string from the backend. They can then render it dynamically using the `renderCategory` prop (e.g. mapping `iconKey` to Lucide components, or rendering inline SVGs directly).
+| Field | Required | What it controls |
+|---|---|---|
+| `id` | ✅ | A unique ID for this update (used to track what the user has already read) |
+| `title` | ✅ | The headline of the update |
+| `description` | ✅ | A short paragraph describing what changed |
+| `date` | ✅ | The date to display (any readable format, e.g. `"2024-06-15"`) |
+| `category` | ✅ | A label like `"feature"`, `"fix"`, or `"announcement"` — shown as a badge |
+| `categoryColor` | ☑️ | Override the badge colour with any hex code (e.g. `"#f43f5e"`) |
+| `imageUrl` | ☑️ | A link to an image — renders as a banner card below the description |
+| `videoUrl` | ☑️ | A link to an `.mp4` video — renders as an embedded player |
+| `link` | ☑️ | A URL — adds a "Learn more →" button that opens in a new tab |
 
+> ✅ Required &nbsp;&nbsp; ☑️ Optional
+
+### Rich media examples
+
+**Add an image banner:**
+```json
+{ "imageUrl": "https://your-cdn.com/screenshot.png" }
+```
+
+**Embed a video demo:**
+```json
+{ "videoUrl": "https://your-cdn.com/feature-demo.mp4" }
+```
+
+**Custom badge colour per update:**
+```json
+{ "category": "launch", "categoryColor": "#f59e0b" }
+```
+
+**Add a "Learn more" link:**
+```json
+{ "link": "https://docs.yourapp.com/releases/v2" }
+```
+
+---
+
+## Skip the API — Use Static Data
+
+If you're not ready for a backend or just want to hardcode some updates, pass them directly:
+
+```tsx
+const UPDATES = [
+  {
+    id: '1',
+    title: 'Welcome to the changelog!',
+    description: 'Updates will appear here as your product grows.',
+    date: '2024-06-01',
+    category: 'announcement',
+  },
+];
+
+<DynamicDailyUpdates updates={UPDATES} />
+```
+
+---
+
+## Unread Badge — How It Works
+
+The component automatically tracks which update the user last saw using `localStorage`. When a new update appears at the top of the list, a pulsing dot appears on the bell icon to let the user know. Once they open the panel, it's marked as read.
+
+You can customise the storage key if you have multiple instances:
+
+```tsx
+<DynamicDailyUpdates apiUrl="/api/changelog" storageKey="my_app_changelog_seen" />
+```
+
+---
+
+## License
+
+MIT
