@@ -1,5 +1,5 @@
 {
-  "name": "react-inapp-updates",
+  "name": "react-in-app-updates",
   "version": "1.0.0",
   "description": "A dynamic, light-weight in-app changelog and announcement feed widget for React. Driven by your own backend API or static JSON.",
   "main": "./dist/index.js",

@@ -1,4 +1,4 @@
-# react-inapp-updates
+# react-in-app-updates
 
 An elite, highly customizable in-app updates and changelog widget for React. Driven by your own backend API, custom headers, or static JSON data logs directly.
 
@@ -9,7 +9,7 @@ Features include multiple display layouts (Slide Drawers, Center Dialog Modal, A
 ## Installation
 
 ```bash
-npm install react-inapp-updates
+npm install react-in-app-updates
 ```
 
 Ensure peer dependencies `react` and `lucide-react` are installed.
@@ -19,7 +19,7 @@ Ensure peer dependencies `react` and `lucide-react` are installed.
 ## Quick Start
 
 ```tsx
-import { DynamicDailyUpdates } from 'react-inapp-updates';
+import { DynamicDailyUpdates } from 'react-in-app-updates';
 
 const CUSTOM_THEME = {
   primary: '#f43f5e',       // Rose highlight
@@ -99,20 +99,32 @@ interface ThemeConfig {
 }
 ```
 
----
+## API Payload & Schema (`UpdateItem`)
 
-## Static Updates Format (`UpdateItem`)
+Your backend API or JSON feed should return an array of update items. You can dynamically attach media (images/videos), configure category styling, and define custom buttons.
 
 ```typescript
 export interface UpdateItem {
-  id: string; // Unique database ID or stringified timestamp
-  title: string; // Brief update title
-  description: string; // Main body description
-  date: string; // Release date string (e.g. YYYY-MM-DD)
-  category: string; // Feature, Fix, Announcement, etc.
-  categoryColor?: string; // Optional custom category dot color (e.g. #3b82f6)
-  imageUrl?: string; // Optional image attachment URL
-  videoUrl?: string; // Optional video attachment URL
-  link?: string; // Optional external page link
+  id: string;             // Unique identifier (DB ID or timestamp string)
+  title: string;          // Heading text of the announcement
+  description: string;    // Main description text of the update
+  date: string;           // Date stamp string (e.g. YYYY-MM-DD)
+  category: string;       // Category name (e.g. 'feature', 'fix', 'announcement', etc.)
+  
+  // Custom Dynamic Styles & Media Attachments
+  categoryColor?: string; // Hex code or RGB value for custom badge dot (e.g. "#ec4899")
+  imageUrl?: string;      // Image link to render a banner element below the text
+  videoUrl?: string;      // Direct MP4 link to render a video player below the text
+  link?: string;          // Action redirect URL (renders a "Learn more" arrow link)
+  iconKey?: string;       // Custom icon identifier mapped inside frontend (optional)
 }
 ```
+
+### Dynamic Features Controlled by API Payload:
+
+- **🎨 Custom Category Colors**: By passing `"categoryColor": "#f43f5e"` (rose) or `"categoryColor": "#3b82f6"` (blue) in the item object, the badge dot adjusts immediately.
+- **🖼️ Embedded Images**: Passing `"imageUrl": "https://images.example.com/asset.png"` renders a responsive card banner below the description.
+- **🎥 Embedded Videos**: Passing `"videoUrl": "https://videos.example.com/demo.mp4"` renders a responsive HTML5 video player with system controls.
+- **🔗 Action Redirects**: Passing `"link": "https://docs.example.com/releases"` renders a "Learn more →" redirect button to direct users to external pages.
+- **🧩 Custom Category Icons**: Developers can return an `iconKey` or a raw SVG string from the backend. They can then render it dynamically using the `renderCategory` prop (e.g. mapping `iconKey` to Lucide components, or rendering inline SVGs directly).
+
