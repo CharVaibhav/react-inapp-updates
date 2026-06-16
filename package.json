@@ -1,0 +1,50 @@
+{
+  "name": "react-inapp-updates",
+  "version": "1.0.0",
+  "description": "A dynamic, light-weight in-app changelog and announcement feed widget for React. Driven by your own backend API or static JSON.",
+  "main": "./dist/index.js",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "prepublishOnly": "npm run build"
+  },
+  "keywords": [
+    "react",
+    "changelog",
+    "whats new",
+    "announcement feed",
+    "product updates",
+    "notification widget",
+    "beamer alternative",
+    "daily updates",
+    "in-app notifications",
+    "frill alternative"
+  ],
+  "author": "Antigravity",
+  "license": "MIT",
+  "peerDependencies": {
+    "react": ">=16.8.0",
+    "react-dom": ">=16.8.0",
+    "lucide-react": "^0.200.0 || ^0.300.0 || ^0.400.0"
+  },
+  "devDependencies": {
+    "@types/react": "^18.2.0",
+    "@types/react-dom": "^18.2.0",
+    "lucide-react": "^0.400.0",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "tsup": "^8.0.0",
+    "typescript": "^5.0.0"
+  }
+}
