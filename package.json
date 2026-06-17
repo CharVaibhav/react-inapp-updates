@@ -71,7 +71,7 @@
   "peerDependencies": {
     "react": ">=16.8.0",
     "react-dom": ">=16.8.0",
-    "lucide-react": "^0.200.0 || ^0.300.0 || ^0.400.0"
+    "lucide-react": ">=0.200.0"
   },
   "devDependencies": {
     "@types/react": "^18.2.0",
